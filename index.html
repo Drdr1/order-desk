@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Order Desk demo</title>
+<style>
+:root{--ink:#17212b;--muted:#5d6b78;--line:#dfe4e8;--bg:#f5f6f4;--card:#fff;--accent:#0b5d57;--accent-weak:#e3f1ef;--late:#b3261e;--late-weak:#fbe9e7;--warn:#8a5a00;--warn-weak:#fff4d6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+button,input,select,textarea{font:inherit;color:inherit}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:700;font-size:18px}
+.brand small{font-weight:400;color:var(--muted);margin-left:6px}
+.who{margin-left:auto;display:flex;gap:8px;align-items:center;color:var(--muted)}
+select,input,textarea{border:1px solid #b9c2ca;border-radius:6px;padding:8px 10px;background:#fff}
+select:focus,input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+nav{display:flex;gap:4px;padding:10px 20px 0;flex-wrap:wrap}
+nav button{border:0;background:none;padding:10px 16px;border-radius:6px 6px 0 0;cursor:pointer;color:var(--muted);font-weight:600}
+nav button.on{background:var(--card);color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
+main{padding:0 20px 40px}
+.sheet{background:var(--card);border:1px solid var(--line);border-radius:0 8px 8px 8px;padding:20px}
+.demo{background:var(--accent-weak);border-bottom:1px solid #c5e0dc;padding:8px 20px;font-size:14px}
+.demo b{color:var(--accent)}
+h1{font-size:22px;margin:0 0 14px}
+h2{font-size:17px;margin:22px 0 8px}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.seg{display:inline-flex;border:1px solid #b9c2ca;border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:8px 14px;cursor:pointer}
+.seg button.on{background:var(--accent);color:#fff}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:6px;padding:9px 16px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn.ghost{background:#fff;color:var(--accent)}
+.btn.small{padding:6px 12px;font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--muted);font-weight:600;padding:6px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.row{cursor:pointer}
+tr.row:hover{background:#f7faf9}
+tr.row.sel{background:var(--accent-weak)}
+.no{color:var(--muted);font-variant-numeric:tabular-nums}
+.sub{color:var(--muted);font-size:14px}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;font-weight:600;background:#eceff1;color:#37474f;white-space:nowrap}
+.chip.s0{background:#e8eaf6;color:#283593}.chip.s1{background:#e1f5fe;color:#01579b}.chip.s2{background:var(--warn-weak);color:var(--warn)}.chip.s3{background:#e8f5e9;color:#1b5e20}.chip.s4{background:#eceff1;color:#546e7a}
+.late{color:var(--late);font-weight:700}.today{color:var(--warn);font-weight:700}
+.panel{border:1px solid var(--line);border-radius:8px;padding:16px;background:#fff;position:sticky;top:12px}
+.panel h2{margin-top:0}
+.x{float:right;border:0;background:none;font-size:22px;line-height:1;cursor:pointer;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+.panel input,.panel textarea,.form input,.form textarea{width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.test{margin-top:16px;padding:12px;border:1px dashed #9fb3b0;border-radius:8px;background:#f7faf9;font-size:14px}
+.conflict{margin-top:12px;padding:12px;border:2px solid var(--late);border-radius:8px;background:var(--late-weak)}
+.conflict table td,.conflict table th{padding:5px 8px;border-color:#f0c9c5}
+.hist{list-style:none;margin:0;padding:0;font-size:14px}
+.hist li{padding:6px 0;border-bottom:1px solid var(--line)}
+.hist time{color:var(--muted);display:block;font-size:12px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:16px}
+.tile .n{font-size:38px;font-weight:700;line-height:1.1}
+.tile.bad{border-color:#eab5b0;background:var(--late-weak)}.tile.bad .n{color:var(--late)}
+.steps{display:grid;gap:6px;max-width:560px}
+.steps div{display:grid;grid-template-columns:130px 1fr 30px;gap:10px;align-items:center;font-size:14px}
+.steps i{display:block;height:14px;border-radius:3px;background:var(--accent);min-width:2px}
+.drop{border:2px dashed #9fb3b0;border-radius:10px;padding:36px 20px;text-align:center;background:#f7faf9}
+.drop.over{background:var(--accent-weak);border-color:var(--accent)}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.map select{width:100%}
+.ok{color:#1b5e20;font-weight:600}.skip{color:var(--late);font-weight:600}.note{color:var(--warn);font-weight:600}
+.scroll{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}
+.empty{color:var(--muted);padding:26px 10px;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+#toast.on{opacity:1}
+footer{color:var(--muted);font-size:13px;padding:0 20px 30px}
+@media(max-width:900px){
+ .grid{grid-template-columns:1fr}
+ .panel{position:fixed;inset:0;border-radius:0;overflow:auto;z-index:5}
+ .tiles{grid-template-columns:1fr}
+ .hide-s{display:none}
+ header,nav,main{padding-left:12px;padding-right:12px}
+ .sheet{padding:14px}
+}
+</style>
+</head>
+<body>
+<div class="demo"><b>Demo with made-up data.</b> It runs only in your browser: nothing is uploaded or saved, and a reload resets it. Try: switch person (top right) · open an order and run the overwrite test · Import one of your own Excel files as Elena.</div>
+<div id="app"></div>
+<footer>Sample built by Ahmed Darder for the "Internal web app to replace our Excel sheets" project. The real version keeps the data in PostgreSQL on a server, with a password for each person.</footer>
+<div id="toast" role="status"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+"use strict";
+const STEPS=['New','Confirmed','In preparation','Ready','Delivered'];
+const NEXT=['Confirm order','Start preparing','Mark as ready','Mark as delivered'];
+const USERS=[
+ {id:'anna',name:'Anna',role:'office',label:'Office'},
+ {id:'marco',name:'Marco',role:'warehouse',label:'Warehouse'},
+ {id:'elena',name:'Elena',role:'manager',label:'Manager'}];
+const ACT={office:[0,3],warehouse:[1,2],manager:[0,1,2,3]};
+const FIELDS=[['no','Order number',/order|^no\.?$|number|nr|#|^id$/i],['customer','Customer',/customer|client|company|name/i],['item','Item',/item|product|descr|article|goods/i],['qty','Quantity',/qty|quant|pcs|units/i],['due','Due date',/due|deliver|deadline|date/i],['step','Status',/status|state|step|stage/i],['price','Total',/total|price|amount|value|sum/i]];
+const DAY=864e5;
+const S={user:'elena',view:'dashboard',scope:'mine',q:'',sel:null,edit:null,conflict:null,imp:null,orders:[]};
+
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>iso(new Date());
+const plus=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+n);return iso(d)};
+const noon=s=>new Date(s+'T12:00:00');
+const diff=s=>Math.round((noon(s)-noon(today()))/DAY);
+const fmtDate=s=>s?noon(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'No date';
+const fmtTime=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const me=()=>USERS.find(u=>u.id===S.user);
+const byId=id=>S.orders.find(o=>o.id===id);
+const canAct=o=>ACT[me().role].includes(o.step);
+const seesPrice=()=>me().role!=='warehouse';
+const isLate=o=>o.step<4&&o.due&&diff(o.due)<0;
+const weekStart=()=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime()};
+
+function seed(){
+ const rows=[
+  [1031,'Harbour Cafe','Outdoor tables',6,1140,-4,2,'Customer asked for the dark finish'],
+  [1032,'Loukas Dental','Reception desk',1,890,-2,1,''],
+  [1033,'Sunrise Apartments','Wardrobe doors',14,2310,-1,3,'Call before delivery'],
+  [1034,'Nicolaou & Sons','Shelving units',10,760,0,2,''],
+  [1035,'Blue Bay Hotel','Bedside cabinets',24,3360,1,1,'Deliver to the back entrance'],
+  [1036,'Maria Georgiou','Kitchen worktop',1,540,2,0,''],
+  [1037,'Petra Pharmacy','Display counters',3,1275,3,2,''],
+  [1038,'Harbour Cafe','Bar stools',12,960,5,0,''],
+  [1039,'Olive Tree School','Classroom desks',30,2700,6,1,''],
+  [1040,'Andreas Michael','Bookcase',2,410,8,0,''],
+  [1041,'Blue Bay Hotel','Lobby bench',2,620,9,3,''],
+  [1026,'Petra Pharmacy','Storage cupboards',4,880,-1,4,''],
+  [1027,'Sunrise Apartments','Entrance console',1,300,0,4,''],
+  [1028,'Loukas Dental','Waiting room chairs',8,720,-1,4,''],
+  [1019,'Olive Tree School','Staff room table',1,450,-9,4,'']];
+ const doneAgo=[0,0,1,9];let d=0;
+ S.orders=rows.map((r,i)=>{
+  const o={id:'o'+r[0],no:r[0],customer:r[1],item:r[2],qty:r[3],price:r[4],due:plus(r[5]),step:r[6],note:r[7],version:1,doneAt:null,history:[]};
+  const t=Date.now()-(6-(i%4))*DAY-i*36e5;
+  o.history.push({t,who:'Anna',text:'Order created'});
+  if(o.step>0)o.history.push({t:t+2*36e5,who:'Anna',text:'New → Confirmed'});
+  if(o.step>1)o.history.push({t:t+DAY,who:'Marco',text:'Confirmed → In preparation'});
+  if(o.step>2)o.history.push({t:t+2*DAY,who:'Marco',text:'In preparation → Ready'});
+  if(o.step===4){o.doneAt=Date.now()-doneAgo[d++]*DAY-36e5;o.history.push({t:o.doneAt,who:'Anna',text:'Ready → Delivered'})}
+  return o});
+}
+function nextNo(){return Math.max(1000,...S.orders.map(o=>+o.no||0))+1}
+function log(o,text,who){o.history.push({t:Date.now(),who:who||me().name,text});o.version++}
+let toastT;function toast(m){const el=document.getElementById('toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),3500)}
+
+function dueCell(o){
+ if(o.step===4)return '<span class="sub">Delivered</span>';
+ if(!o.due)return '<span class="sub">No date</span>';
+ const n=diff(o.due);
+ if(n<0)return '<span class="late">'+(-n)+(n===-1?' day':' days')+' late</span>';
+ if(n===0)return '<span class="today">Due today</span>';
+ return esc(fmtDate(o.due));
+}
+const chip=s=>'<span class="chip s'+s+'">'+STEPS[s]+'</span>';
+
+function listOrders(){
+ const q=S.q.trim().toLowerCase();
+ return S.orders.filter(o=>(S.scope==='all'||canAct(o))&&(!q||(o.customer+' '+o.item+' '+o.no).toLowerCase().includes(q)))
+  .sort((a,b)=>(a.step===4)-(b.step===4)||(a.due||'9').localeCompare(b.due||'9'));
+}
+function vOrders(){
+ const list=listOrders(),u=me();
+ let h='<h1>'+(S.scope==='mine'?'Waiting for you, '+esc(u.name):'All orders')+'</h1><div class="bar"><div class="seg"><button data-a="scope" data-v="mine" class="'+(S.scope==='mine'?'on':'')+'">My work</button><button data-a="scope" data-v="all" class="'+(S.scope==='all'?'on':'')+'">All orders</button></div><input id="q" type="search" placeholder="Find customer, item or number" value="'+esc(S.q)+'" style="flex:1;min-width:200px" aria-label="Find an order"></div>';
+ h+='<div class="'+(S.sel?'grid':'')+'"><div>';
+ if(!list.length)h+='<div class="empty">'+(S.q?'Nothing matches that search.':'Nothing is waiting for you right now.')+'</div>';
+ else{
+  h+='<table><thead><tr><th>Order</th><th>Customer and item</th><th>Due</th><th class="hide-s">Step</th><th></th></tr></thead><tbody>';
+  for(const o of list)h+='<tr class="row'+(S.sel===o.id?' sel':'')+'" data-a="open" data-id="'+o.id+'"><td class="no">#'+esc(o.no)+'</td><td><b>'+esc(o.customer)+'</b><div class="sub">'+esc(o.qty)+' × '+esc(o.item)+'</div></td><td>'+dueCell(o)+'</td><td class="hide-s">'+chip(o.step)+'</td><td style="text-align:right">'+(canAct(o)?'<button class="btn small" data-a="advance" data-id="'+o.id+'">'+NEXT[o.step]+'</button>':'')+'</td></tr>';
+  h+='</tbody></table>';
+ }
+ h+='</div>'+(S.sel?vDetail():'')+'</div>';
+ return h;
+}
+function vDetail(){
+ const o=byId(S.sel);if(!o)return '';
+ const editable=o.step<4&&(canAct(o)||me().role==='manager'),d=S.edit.draft;
+ let h='<aside class="panel"><button class="x" data-a="close" aria-label="Close">×</button><h2>#'+esc(o.no)+' '+esc(o.customer)+'</h2><p>'+chip(o.step)+' &nbsp;'+dueCell(o)+'</p><p>'+esc(o.qty)+' × '+esc(o.item)+(seesPrice()?'<br><span class="sub">Total € '+esc(Number(o.price||0).toLocaleString('en-GB'))+'</span>':'')+'</p>';
+ if(editable){
+  h+='<div class="two"><div><label for="f-qty">Quantity</label><input id="f-qty" data-f="qty" type="number" min="1" value="'+esc(d.qty)+'"></div><div><label for="f-due">Due date</label><input id="f-due" data-f="due" type="date" value="'+esc(d.due)+'"></div></div><label for="f-note">Note</label><textarea id="f-note" data-f="note" rows="2">'+esc(d.note)+'</textarea><p><button class="btn" data-a="save">Save changes</button>'+(canAct(o)?' <button class="btn ghost" data-a="advance" data-id="'+o.id+'">'+NEXT[o.step]+'</button>':'')+'</p>';
+  if(S.conflict){
+   const c=S.conflict;
+   h+='<div class="conflict"><b>'+esc(c.who)+' changed this order while you had it open.</b> Nothing was overwritten.<table><thead><tr><th></th><th>'+esc(c.who)+'</th><th>You</th></tr></thead><tbody>'+c.rows.map(r=>'<tr><td>'+r[0]+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('')+'</tbody></table><p style="margin-bottom:0"><button class="btn small" data-a="theirs">Keep '+esc(c.who)+'\'s version</button> <button class="btn small ghost" data-a="mine">Save mine on top</button></p></div>';
+  }else h+='<div class="test"><b>Overwrite test.</b> This is the Excel problem. Change the quantity above, press the button below, then press Save.<p style="margin:8px 0 0"><button class="btn small ghost" data-a="sim">Pretend a colleague edits this order now</button></p></div>';
+ }else h+=(o.note?'<p class="sub">Note: '+esc(o.note)+'</p>':'')+(o.step<4?'<p class="sub">You can see this order, but this step belongs to another role.</p>':'');
+ h+='<h2>History</h2><ul class="hist">'+o.history.slice().reverse().map(x=>'<li><b>'+esc(x.who)+'</b> '+esc(x.text)+'<time>'+esc(fmtTime(x.t))+'</time></li>').join('')+'</ul></aside>';
+ return h;
+}
+function vNew(){
+ return '<h1>New order</h1><form id="new" class="form" style="max-width:520px"><label for="n-c">Customer</label><input id="n-c" name="customer" required list="custs"><datalist id="custs">'+[...new Set(S.orders.map(o=>o.customer))].map(c=>'<option value="'+esc(c)+'">').join('')+'</datalist><label for="n-i">Item</label><input id="n-i" name="item" required><div class="two"><div><label for="n-q">Quantity</label><input id="n-q" name="qty" type="number" min="1" value="1" required></div><div><label for="n-d">Due date</label><input id="n-d" name="due" type="date" value="'+plus(7)+'" required></div></div><label for="n-p">Total (€)</label><input id="n-p" name="price" type="number" min="0" step="0.01"><label for="n-n">Note</label><textarea id="n-n" name="note" rows="2"></textarea><p><button class="btn">Create order #'+nextNo()+'</button></p></form>';
+}
+function vDash(){
+ const open=S.orders.filter(o=>o.step<4),late=open.filter(isLate).sort((a,b)=>a.due.localeCompare(b.due)),ws=weekStart(),done=S.orders.filter(o=>o.step===4&&o.doneAt>=ws).sort((a,b)=>b.doneAt-a.doneAt);
+ const max=Math.max(1,...[0,1,2,3].map(s=>open.filter(o=>o.step===s).length));
+ let h='<h1>Dashboard</h1><div class="tiles"><div class="tile"><div class="n">'+open.length+'</div>Open orders</div><div class="tile'+(late.length?' bad':'')+'"><div class="n">'+late.length+'</div>Late</div><div class="tile"><div class="n">'+done.length+'</div>Delivered this week</div></div>';
+ h+='<h2>Late orders</h2>'+(late.length?'<table><tbody>'+late.map(o=>'<tr class="row" data-a="goto" data-id="'+o.id+'"><td class="no">#'+esc(o.no)+'</td><td><b>'+esc(o.customer)+'</b><div class="sub">'+esc(o.qty)+' × '+esc(o.item)+'</div></td><td>'+dueCell(o)+'</td><td>'+chip(o.step)+'</td></tr>').join('')+'</tbody></table>':'<p class="sub">Nothing is late.</p>');
+ h+='<h2>Where the open orders are</h2><div class="steps">'+[0,1,2,3].map(s=>{const n=open.filter(o=>o.step===s).length;return '<div><span>'+STEPS[s]+'</span><span><i style="width:'+(n/max*100)+'%"></i></span><b>'+n+'</b></div>'}).join('')+'</div>';
+ h+='<h2>Delivered this week</h2>'+(done.length?'<table><tbody>'+done.map(o=>'<tr class="row" data-a="goto" data-id="'+o.id+'"><td class="no">#'+esc(o.no)+'</td><td><b>'+esc(o.customer)+'</b><div class="sub">'+esc(o.qty)+' × '+esc(o.item)+'</div></td><td class="sub">'+esc(fmtTime(o.doneAt))+'</td></tr>').join('')+'</tbody></table>':'<p class="sub">Nothing delivered yet this week.</p>');
+ return h;
+}
+
+/* ---------- Excel import ---------- */
+function parseDate(v){
+ if(v===''||v==null)return '';
+ if(typeof v==='number'&&v>20000&&v<80000){const d=new Date(Math.round((v-25569)*DAY));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}
+ const s=String(v).trim();let m;
+ if((m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/)))return check(+m[1],+m[2],+m[3]);
+ if((m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2}|\d{4})$/)))return check(m[3].length===2?2000+ +m[3]:+m[3],+m[2],+m[1]);
+ return null;
+ function check(y,mo,d){const t=new Date(y,mo-1,d);return t.getMonth()===mo-1&&t.getDate()===d?y+'-'+pad(mo)+'-'+pad(d):null}
+}
+function parseStep(v){const s=String(v||'').toLowerCase();return /deliver|done|complet|closed|shipped/.test(s)?4:/ready/.test(s)?3:/prep|progress|work|production/.test(s)?2:/confirm|approved/.test(s)?1:0}
+function guess(headers){const map={},used=new Set();for(const [k,,re] of FIELDS){const i=headers.findIndex((h,i)=>!used.has(i)&&re.test(String(h)));map[k]=i;if(i>=0)used.add(i)}return map}
+function validate(){
+ const I=S.imp,seen=new Set(S.orders.map(o=>String(o.no)));
+ const get=(r,k)=>I.map[k]>=0?r[I.map[k]]:'';
+ I.out=I.rows.map(r=>{
+  const x={no:String(get(r,'no')).trim(),customer:String(get(r,'customer')).trim(),item:String(get(r,'item')).trim(),qty:Number(get(r,'qty'))||1,price:Number(get(r,'price'))||0,step:parseStep(get(r,'step')),due:'',skip:'',note:''};
+  const d=parseDate(get(r,'due'));
+  if(d===null)x.note='Date "'+get(r,'due')+'" not understood, left empty';else x.due=d;
+  if(!x.customer)x.skip='No customer';
+  else if(x.no&&seen.has(x.no))x.skip='Order number '+x.no+' already exists';
+  else if(x.no)seen.add(x.no);
+  return x});
+}
+function loadSheet(buf,name){
+ try{
+  const wb=XLSX.read(buf,{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]];
+  const all=XLSX.utils.sheet_to_json(ws,{header:1,defval:'',raw:true,blankrows:false});
+  if(all.length<2){toast('That file has no rows under the header.');return}
+  const headers=all[0].map(h=>String(h));
+  S.imp={name,sheet:wb.SheetNames[0],headers,rows:all.slice(1,2001),total:all.length-1,map:guess(headers)};
+  validate();render();
+ }catch(e){toast('Could not read that file. Use .xlsx, .xls or .csv.')}
+}
+function sampleFile(){
+ const f=n=>{const d=noon(plus(n));return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear()};
+ const rows=[['Order No','Customer name','Product','Qty','Delivery date','Status','Total'],
+  [2001,'Coral Bakery','Display shelves',4,f(4),'confirmed',680],[2002,'Coral Bakery','Counter top',1,f(6),'new',420],
+  [2003,'Stavros Motors','Parts cabinets',6,f(-2),'in progress',1500],[2004,'','Wall panels',20,f(9),'new',900],
+  [2003,'Stavros Motors','Parts cabinets (copy)',6,f(-2),'in progress',1500],[2005,'Villa Marina','Garden benches',3,'next week','ready',510],
+  [1035,'Blue Bay Hotel','Bedside cabinets',24,f(1),'confirmed',3360],[2006,'Elia Restaurant','Booth seating',5,f(12),'done',2100]];
+ const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Orders');loadSheet(XLSX.write(wb,{type:'array',bookType:'xlsx'}),'sample-orders.xlsx');
+}
+function vImport(){
+ const I=S.imp;
+ if(!I)return '<h1>Move in the Excel data</h1><p>Drop your orders file here. You see every row and every problem before anything is imported.</p><div class="drop" id="drop"><p style="margin-top:0"><b>Drop an .xlsx or .csv file here</b></p><p><label class="btn" style="display:inline-block;color:#fff;margin:0">Choose a file<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></label></p><p class="sub" style="margin-bottom:0">The file is read inside your browser and is not sent anywhere.</p></div><p>No file at hand? <button class="btn small ghost" data-a="sample">Try it with a sample file</button> The sample has four deliberate problems: a missing customer, a duplicate row, an order that already exists, and a date typed as text.</p>';
+ const ok=I.out.filter(x=>!x.skip).length,sk=I.out.length-ok;
+ let h='<h1>Check before importing</h1><p class="sub">'+esc(I.name)+', sheet "'+esc(I.sheet)+'", '+I.total+' rows'+(I.total>I.rows.length?' (first '+I.rows.length+' shown in this demo)':'')+'</p><h2>Which column is which?</h2><div class="map">'+FIELDS.map(([k,l])=>'<div><label for="m-'+k+'">'+l+'</label><select id="m-'+k+'" data-m="'+k+'"><option value="-1">(not in file)</option>'+I.headers.map((x,i)=>'<option value="'+i+'"'+(I.map[k]===i?' selected':'')+'>'+esc(x||'Column '+(i+1))+'</option>').join('')+'</select></div>').join('')+'</div>';
+ h+='<p><b class="ok">'+ok+' rows will be imported</b>'+(sk?', <b class="skip">'+sk+' skipped</b>':'')+'</p><div class="scroll"><table><thead><tr><th>Result</th><th>Order</th><th>Customer</th><th>Item</th><th>Qty</th><th>Due</th><th>Step</th></tr></thead><tbody>'+I.out.slice(0,200).map(x=>'<tr><td>'+(x.skip?'<span class="skip">Skipped: '+esc(x.skip)+'</span>':x.note?'<span class="note">'+esc(x.note)+'</span>':'<span class="ok">OK</span>')+'</td><td class="no">'+esc(x.no||'new number')+'</td><td>'+esc(x.customer)+'</td><td>'+esc(x.item)+'</td><td>'+esc(x.qty)+'</td><td>'+esc(x.due?fmtDate(x.due):'')+'</td><td>'+chip(x.step)+'</td></tr>').join('')+'</tbody></table></div><p><button class="btn" data-a="doimport"'+(ok?'':' disabled')+'>Import '+ok+' orders</button> <button class="btn ghost" data-a="cancelimport">Choose another file</button></p>';
+ return h;
+}
+
+/* ---------- render + actions ---------- */
+function render(){
+ const u=me(),tabs=[['orders','Orders']];
+ if(u.role!=='warehouse')tabs.push(['new','New order']);
+ if(u.role==='manager')tabs.unshift(['dashboard','Dashboard']),tabs.push(['import','Import from Excel']);
+ if(!tabs.some(t=>t[0]===S.view))S.view='orders';
+ const body={orders:vOrders,new:vNew,dashboard:vDash,import:vImport}[S.view]();
+ document.getElementById('app').innerHTML='<header><div class="brand">Order Desk<small>demo</small></div><div class="who"><label for="user" style="margin:0">Signed in as</label><select id="user">'+USERS.map(x=>'<option value="'+x.id+'"'+(x.id===S.user?' selected':'')+'>'+x.name+' ('+x.label+')</option>').join('')+'</select><button class="btn small ghost" data-a="reset">Reset demo</button></div></header><nav>'+tabs.map(t=>'<button data-a="view" data-v="'+t[0]+'" class="'+(S.view===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</nav><main><div class="sheet">'+body+'</div></main>';
+}
+function open(id){const o=byId(id);S.sel=id;S.conflict=null;S.edit={version:o.version,base:{qty:o.qty,due:o.due,note:o.note},draft:{qty:o.qty,due:o.due,note:o.note}}}
+const LABEL={qty:'Quantity',due:'Due date',note:'Note'};
+const show=(k,v)=>k==='due'?fmtDate(v):(v===''?'(empty)':v);
+function cleanDraft(){const d=S.edit.draft;return {qty:Math.max(1,Math.round(Number(d.qty))||1),due:d.due||'',note:String(d.note).trim()}}
+function apply(o,extra){
+ const d=cleanDraft(),ch=[];
+ for(const k of ['qty','due','note'])if(String(o[k])!==String(d[k])){ch.push(LABEL[k]+': '+show(k,o[k])+' → '+show(k,d[k]));o[k]=d[k]}
+ if(!ch.length){toast('Nothing to save.');return}
+ log(o,ch.join(', ')+(extra||''));open(o.id);toast('Saved.');
+}
+const A={
+ view(el){S.view=el.dataset.v;S.sel=null},
+ scope(el){S.scope=el.dataset.v;S.sel=null},
+ open(el){open(el.dataset.id)},
+ goto(el){S.view='orders';S.scope='all';S.q='';open(el.dataset.id)},
+ close(){S.sel=null},
+ reset(){seed();S.sel=null;S.imp=null;S.q='';toast('Demo data restored.')},
+ advance(el){const o=byId(el.dataset.id);if(!o||!canAct(o))return;const from=STEPS[o.step];o.step++;if(o.step===4)o.doneAt=Date.now();log(o,from+' → '+STEPS[o.step]);toast('#'+o.no+' is now '+STEPS[o.step]+'.');if(S.sel===o.id){if(S.scope==='mine'&&!canAct(o))S.sel=null;else open(o.id)}},
+ sim(){const o=byId(S.sel),other=USERS.find(u=>u.id!==S.user&&u.role!=='manager')||USERS[0],q=o.qty+2;log(o,'Quantity: '+o.qty+' → '+q+', Note: customer phoned to add two more',other.name);o.qty=q;o.note='Customer phoned to add two more';toast(other.name+' just changed this order from another computer. Now press Save.');return false},
+ save(){const o=byId(S.sel);if(o.version!==S.edit.version){const d=cleanDraft(),b=S.edit.base,who=o.history[o.history.length-1].who,keys=['qty','due','note'].filter(k=>String(b[k])!==String(d[k])&&String(o[k])!==String(d[k]));if(!keys.length){open(o.id);toast(who+' changed this order. You now see the latest version.')}else S.conflict={who,keys,rows:keys.map(k=>[LABEL[k],show(k,o[k]),show(k,d[k])])}}else apply(o)},
+ theirs(){open(S.sel);toast('Kept their version.')},
+ mine(){const o=byId(S.sel),who=S.conflict.who,d=S.edit.draft;for(const k of ['qty','due','note'])if(!S.conflict.keys.includes(k))d[k]=o[k];apply(o,' (saved after '+who+"'s change, both kept in history)")},
+ sample(){sampleFile();return false},
+ cancelimport(){S.imp=null},
+ doimport(){let n=0;for(const x of S.imp.out){if(x.skip)continue;const no=x.no||String(nextNo());S.orders.push({id:'o'+no+'-'+(++n),no,customer:x.customer,item:x.item||'(no item)',qty:x.qty,price:x.price,due:x.due,step:x.step,note:'',version:1,doneAt:x.step===4?Date.now():null,history:[{t:Date.now(),who:me().name,text:'Imported from '+S.imp.name}]})}S.imp=null;S.view='orders';S.scope='all';S.q='';toast(n+' orders imported.')}
+};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.disabled)return;const fn=A[el.dataset.a];if(fn&&fn(el)!==false)render()});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='q'){S.q=t.value;const p=t.selectionStart;render();const n=document.getElementById('q');n.focus();n.setSelectionRange(p,p)}
+ else if(t.dataset.f&&S.edit)S.edit.draft[t.dataset.f]=t.value;
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='user'){S.user=t.value;S.sel=null;S.scope='mine';S.view=me().role==='manager'?'dashboard':'orders';render()}
+ else if(t.dataset.m){S.imp.map[t.dataset.m]=+t.value;validate();render()}
+ else if(t.id==='file'&&t.files[0])readFile(t.files[0]);
+});
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='new')return;e.preventDefault();
+ const f=new FormData(e.target),no=nextNo();
+ S.orders.push({id:'o'+no,no,customer:String(f.get('customer')).trim(),item:String(f.get('item')).trim(),qty:Math.max(1,Math.round(+f.get('qty'))||1),price:+f.get('price')||0,due:f.get('due'),step:0,note:String(f.get('note')).trim(),version:1,doneAt:null,history:[{t:Date.now(),who:me().name,text:'Order created'}]});
+ S.view='orders';S.scope='all';open('o'+no);render();toast('Order #'+no+' created.');
+});
+function readFile(file){if(file.size>15e6){toast('That file is too large for the demo.');return}file.arrayBuffer().then(b=>loadSheet(b,file.name))}
+document.addEventListener('dragover',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();d.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d)d.classList.remove('over')});
+document.addEventListener('drop',e=>{const d=e.target.closest&&e.target.closest('#drop');if(d){e.preventDefault();if(e.dataTransfer.files[0])readFile(e.dataTransfer.files[0])}});
+seed();render();
+</script>
+</body>
+</html>
